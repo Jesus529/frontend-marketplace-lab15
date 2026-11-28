@@ -1,0 +1,12 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+export default function AuthForm({ register = false }: { register?: boolean }) {
+  const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError('');
+    const form = new FormData(e.currentTarget);
+    try { const res = await fetch(`/api/auth/${register ? 'register' : 'login'}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(form)) }); const data = await res.json(); if (!res.ok) throw new Error(data.message); window.location.assign(data.data.user.role === 'ADMIN' ? '/admin' : '/'); } catch (error) { setError(error instanceof Error ? error.message : 'Error de conexión'); setBusy(false); }
+  }
+  return <div className="max-w-md mx-auto px-4 py-12"><div className="bg-white border border-gray-200 rounded-lg p-8"><h1 className="text-3xl font-bold mb-3">{register ? 'Crear cuenta' : 'Iniciar sesión'}</h1><p className="text-gray-600 mb-6">{register ? 'Regístrate para consultar el catálogo de productos.' : 'Ingresa tus credenciales para continuar.'}</p><form onSubmit={submit} className="space-y-5">{register && <div><label className="label" htmlFor="nombre">Nombre</label><input className="field" name="nombre" id="nombre" maxLength={100} required autoComplete="name" /></div>}<div><label className="label" htmlFor="email">Correo electrónico</label><input className="field" name="email" id="email" type="email" required autoComplete="email" /></div><div><label className="label" htmlFor="password">Contraseña</label><input className="field" name="password" id="password" type="password" required minLength={register ? 10 : undefined} maxLength={72} autoComplete={register ? 'new-password' : 'current-password'} />{register && <p className="text-sm text-gray-500 mt-2">Usa al menos 10 caracteres.</p>}</div>{error && <p role="alert" className="error">{error}</p>}<button disabled={busy} className="primary w-full">{busy ? 'Procesando...' : register ? 'Registrarse' : 'Ingresar'}</button></form><p className="text-sm text-gray-600 mt-6">{register ? '¿Ya tienes una cuenta? ' : '¿No tienes una cuenta? '}<Link className="underline" href={register ? '/login' : '/register'}>{register ? 'Inicia sesión' : 'Regístrate'}</Link></p></div></div>;
+}
