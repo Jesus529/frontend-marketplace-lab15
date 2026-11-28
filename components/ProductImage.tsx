@@ -1,4 +1,8 @@
 'use client';
-export default function ProductImage({ src, name }: { src?: string; name: string }) {
-  return src ? <img src={src} alt={name} className="w-full h-48 object-contain bg-gray-50 rounded-md mb-4" onError={e => { e.currentTarget.style.display = 'none'; }} /> : null;
+import {useState} from 'react';
+import {productImage} from '@/lib/product-images';
+import Icon from './Icon';
+export default function ProductImage({src,name,className='',priority=false}:{src?:string;name:string;className?:string;priority?:boolean}){
+ const [failed,setFailed]=useState(false);const image=productImage(src,name);
+ return <div className={`product-visual ${className}`}>{image&&!failed?<img src={image} alt={name} loading={priority?'eager':'lazy'} onError={()=>setFailed(true)}/>:<div className="image-placeholder"><Icon name="box"/><span>Imagen no disponible</span></div>}</div>;
 }
